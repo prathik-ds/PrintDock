@@ -1,0 +1,22 @@
+{
+  "name": "local-wifi-print-server",
+  "version": "1.0.0",
+  "description": "Production-ready Local Wi-Fi Print Server (Cyber Cafe / Print Shop Style) for Windows",
+  "private": true,
+  "scripts": {
+    "install:all": "npm --prefix server install && npm --prefix client install",
+    "dev": "concurrently \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
+    "build": "npm --prefix client run build",
+    "start": "node server/index.js",
+    "test": "node --test server/tests/server.test.js",
+    "service:install": "node scripts/service-install.js",
+    "service:uninstall": "node scripts/service-uninstall.js"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}
+

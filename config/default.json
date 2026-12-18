@@ -1,0 +1,41 @@
+{
+  "server": {
+    "port": 80,
+    "fallbackPort": 3000,
+    "host": "0.0.0.0",
+    "mdnsHostname": "printshop",
+    "shopName": "PrintDock",
+    "shopTagline": "Local Wi-Fi Print & Copy Center"
+  },
+  "security": {
+    "lanOnly": true,
+    "requirePrintCode": false,
+    "rateLimitWindowMs": 60000,
+    "rateLimitMaxRequests": 120,
+    "uploadRateLimitMax": 30,
+    "enableVirusScan": true,
+    "maxFileSizeMb": 50,
+    "maxFilesPerUpload": 10
+  },
+  "pricing": {
+    "enabled": true,
+    "currencySymbol": "$",
+    "bwPerPage": 0.10,
+    "colorPerPage": 0.50,
+    "a3Multiplier": 1.5,
+    "duplexDiscountPercent": 10
+  },
+  "cleanup": {
+    "enabled": true,
+    "retentionHours": 24,
+    "intervalMinutes": 60
+  },
+  "printing": {
+    "defaultPaperSize": "A4",
+    "defaultOrientation": "portrait",
+    "defaultQuality": "normal",
+    "defaultColorMode": "bw",
+    "defaultDuplex": "single",
+    "jobTimeoutMs": 120000
+  }
+}
