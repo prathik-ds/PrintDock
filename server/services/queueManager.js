@@ -5,7 +5,7 @@ const config = require('../config');
 const logger = require('../logger');
 const { getDb } = require('../db/database');
 const { convertToPdf } = require('./converterService');
-const { parsePageRange, extractPdfPages } = require('./pdfService');
+const { parsePageRange, extractPdfPages, getPdfPageCount } = require('./pdfService');
 const { printPdfSilently, getPrinterByName, syncPrinters } = require('./printerService');
 const { calculateEstimate, getPricingConfig } = require('./pricingService');
 
@@ -255,7 +255,33 @@ async function processNextJob() {
           message: `Printing "${job.file_name}" on ${job.printer_display_name}`
         });
 
-        // Step 3: Silent print to Windows Print Spooler
+        // Step 3: Silent print to Windows Print Spooler (handle Manual Duplex if > 1 page)
+        if (job.options.duplex === 'manual') {
+          const totalPrintablePages = await getPdfPageCount(printablePdf);
+          if (totalPrintablePages > 1) {
+            const oddPages = [];
+            for (let p = 1; p <= totalPrintablePages; p += 2) oddPages.push(p);
+
+            const oddPdfPath = path.join(config.convertedDir, `${job.id}-odd.pdf`);
+            await extractPdfPages(printablePdf, oddPdfPath, oddPages);
+
+            updateJobStatus(job.id, { status: 'Printing', progress: 45, page_count: totalPrintablePages });
+            await printPdfSilently(oddPdfPath, job.printer_name, { ...job.options, duplex: 'single' });
+
+            updateJobStatus(job.id, {
+              status: 'Waiting for Flip',
+              progress: 50,
+              error_message: 'Odd pages printed. Flip the paper stack and click Continue.'
+            });
+            emitEvent('notification', {
+              type: 'info',
+              title: 'Flip Paper Stack',
+              message: `"${job.file_name}": Odd pages printed. Flip paper and click Continue in Queue.`
+            });
+            continue;
+          }
+        }
+
         await printPdfSilently(printablePdf, job.printer_name, job.options);
 
         const durationMs = Date.now() - startTime;
@@ -275,7 +301,7 @@ async function processNextJob() {
         });
 
         // Refresh printer statuses after printing
-        syncPrinters().then((printers) => emitEvent('printers:updated', printers)).catch(() => {});
+        syncPrinters().then((printers) => emitEvent('printers:updated', printers)).catch(() => { });
       } catch (err) {
         const durationMs = Date.now() - startTime;
         logger.error('Print job failed', { jobId: job.id, error: err.message });
@@ -361,6 +387,64 @@ function deleteJob(jobId) {
   return { deleted: result.changes > 0 };
 }
 
+async function continueManualDuplex(jobId) {
+  const db = getDb();
+  const job = getJobById(jobId);
+  if (!job || job.status !== 'Waiting for Flip') {
+    throw new Error('Job is not waiting for paper flip');
+  }
+
+  const fileRecord = db.prepare('SELECT * FROM files WHERE id = ?').get(job.file_id);
+  if (!fileRecord || !fs.existsSync(fileRecord.file_path)) {
+    throw new Error('Source file no longer exists');
+  }
+
+  const startTime = Date.now();
+  try {
+    updateJobStatus(job.id, { status: 'Printing', progress: 80, error_message: null });
+    const { pdfPath } = await convertToPdf(fileRecord, job.options);
+    let printablePdf = pdfPath;
+    const rangePdfPath = path.join(config.convertedDir, `${job.id}-range.pdf`);
+    if (fs.existsSync(rangePdfPath)) {
+      printablePdf = rangePdfPath;
+    }
+
+    const totalPrintablePages = await getPdfPageCount(printablePdf);
+    const evenPages = [];
+    for (let p = 2; p <= totalPrintablePages; p += 2) evenPages.push(p);
+
+    if (evenPages.length > 0) {
+      const evenPdfPath = path.join(config.convertedDir, `${job.id}-even.pdf`);
+      await extractPdfPages(printablePdf, evenPdfPath, evenPages);
+      await printPdfSilently(evenPdfPath, job.printer_name, { ...job.options, duplex: 'single' });
+    }
+
+    const durationMs = Date.now() - startTime;
+    const completedJob = updateJobStatus(job.id, {
+      status: 'Completed',
+      progress: 100,
+      completed_at: new Date().toISOString(),
+      duration_ms: durationMs
+    });
+    recordHistory(completedJob, 'Completed', durationMs);
+    emitEvent('job:completed', completedJob);
+    emitEvent('notification', {
+      type: 'success',
+      title: 'Manual Duplex Completed',
+      message: `"${job.file_name}" finished printing both sides`
+    });
+    return completedJob;
+  } catch (err) {
+    const failedJob = updateJobStatus(job.id, {
+      status: 'Failed',
+      error_message: err.message,
+      completed_at: new Date().toISOString()
+    });
+    recordHistory(failedJob, 'Failed', Date.now() - startTime);
+    throw err;
+  }
+}
+
 module.exports = {
   setSocketIo,
   enqueuePrintJob,
@@ -369,6 +453,7 @@ module.exports = {
   cancelJob,
   pauseJob,
   resumeJob,
+  continueManualDuplex,
   reprintJob,
   clearCompletedQueue,
   deleteJob,

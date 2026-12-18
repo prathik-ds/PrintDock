@@ -315,6 +315,7 @@ export default function App() {
             onCancel={(jobId) => apiRequest('/api/cancel', { method: 'POST', body: { jobId } })}
             onPause={(jobId) => apiRequest('/api/pause', { method: 'POST', body: { jobId } })}
             onResume={(jobId) => apiRequest('/api/resume', { method: 'POST', body: { jobId } })}
+            onContinueDuplex={(jobId) => apiRequest('/api/duplex-continue', { method: 'POST', body: { jobId } })}
             onReprint={(jobId) => apiRequest('/api/reprint', { method: 'POST', body: { jobId } })}
             onDelete={(jobId) => apiRequest(`/api/queue/${jobId}`, { method: 'DELETE' })}
             onClearCompleted={() => apiRequest('/api/queue/clear', { method: 'POST' })}

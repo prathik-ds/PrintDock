@@ -145,8 +145,9 @@ export default function PrintOptions({
             className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm"
           >
             <option value="single">Single Side</option>
-            <option value="long">Double Side (Long Edge)</option>
-            <option value="short">Double Side (Short Edge)</option>
+            <option value="manual">Manual Duplex (Flip Paper)</option>
+            <option value="long">Auto Double Side (Long Edge)</option>
+            <option value="short">Auto Double Side (Short Edge)</option>
           </select>
         </div>
 
@@ -310,8 +311,8 @@ export default function PrintOptions({
         {printing
           ? 'Sending to Printer...'
           : selectedCount > 0
-              ? `PRINT NOW (${selectedCount} file${selectedCount > 1 ? 's' : ''})`
-              : 'Select a File to Print'}
+            ? `PRINT NOW (${selectedCount} file${selectedCount > 1 ? 's' : ''})`
+            : 'Select a File to Print'}
       </button>
     </div>
   );

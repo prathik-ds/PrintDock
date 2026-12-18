@@ -16,6 +16,7 @@ export default function QueuePanel({
   onCancel,
   onPause,
   onResume,
+  onContinueDuplex,
   onReprint,
   onDelete,
   onClearCompleted
@@ -47,7 +48,7 @@ export default function QueuePanel({
       ) : (
         <div className="space-y-3">
           {jobs.map((job) => {
-            const isActive = ['Pending', 'Converting', 'Printing', 'Paused'].includes(job.status);
+            const isActive = ['Pending', 'Converting', 'Printing', 'Paused', 'Waiting for Flip'].includes(job.status);
             return (
               <div
                 key={job.id}
@@ -92,6 +93,14 @@ export default function QueuePanel({
                       title="Pause Job"
                     >
                       <Pause className="w-4 h-4" />
+                    </button>
+                  )}
+                  {job.status === 'Waiting for Flip' && (
+                    <button
+                      onClick={() => onContinueDuplex(job.id)}
+                      className="px-3 py-1.5 rounded-lg bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 hover:opacity-90 text-xs font-semibold flex items-center gap-1.5"
+                    >
+                      <Play className="w-3.5 h-3.5" /> Flip Paper & Continue
                     </button>
                   )}
                   {job.status === 'Paused' && (

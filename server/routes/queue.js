@@ -4,6 +4,7 @@ const {
   cancelJob,
   pauseJob,
   resumeJob,
+  continueManualDuplex,
   reprintJob,
   clearCompletedQueue,
   deleteJob
@@ -52,6 +53,17 @@ router.post('/resume', (req, res) => {
   const job = resumeJob(jobId);
   if (!job) return res.status(404).json({ error: 'Job not found' });
   res.json({ job });
+});
+
+router.post('/duplex-continue', async (req, res) => {
+  try {
+    const { jobId } = req.body;
+    if (!jobId) return res.status(400).json({ error: 'jobId is required' });
+    const job = await continueManualDuplex(jobId);
+    res.json({ job });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
 });
 
 router.post('/reprint', (req, res) => {
