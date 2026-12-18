@@ -77,8 +77,8 @@ export default function UploadZone({
           onChange={(e) => handleFiles(e.target.files)}
         />
 
-        <div className="w-14 h-14 mx-auto rounded-2xl bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-400 flex items-center justify-center mb-3">
-          <UploadCloud className="w-7 h-7" />
+        <div className="w-11 h-11 mx-auto rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 flex items-center justify-center mb-3">
+          <UploadCloud className="w-5 h-5" />
         </div>
 
         <h3 className="text-base sm:text-lg font-semibold">
@@ -91,10 +91,10 @@ export default function UploadZone({
         <button
           type="button"
           disabled={uploading}
-          className="mt-4 inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-md shadow-blue-500/20 active:scale-95 transition"
+          className="mt-4 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200 text-white font-medium text-sm transition"
         >
           <UploadCloud className="w-4 h-4" />
-          Choose Files from Device
+          Choose Files
         </button>
 
         {uploading && (

@@ -4,7 +4,7 @@
 
 @layer utilities {
   .glass-card {
-    @apply bg-white/85 dark:bg-slate-900/80 backdrop-blur-md border border-slate-200/80 dark:border-slate-800/80 shadow-sm rounded-2xl;
+    @apply bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl shadow-sm;
   }
 }
 
@@ -13,4 +13,3 @@
     display: none !important;
   }
 }
-
