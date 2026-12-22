@@ -1,7 +1,6 @@
 import React, { useRef, useState } from 'react';
-import { UploadCloud, FileText, Image as ImageIcon, CheckCircle2, Clock } from 'lucide-react';
+import { UploadCloud } from 'lucide-react';
 import { uploadFilesWithProgress } from '../api/client';
-import { formatBytes } from '../utils/format';
 
 export default function UploadZone({
   recentFiles,
@@ -106,59 +105,6 @@ export default function UploadZone({
           </div>
         )}
       </div>
-
-      {/* Selected / Recent Files */}
-      {recentFiles.length > 0 && (
-        <div className="mt-5">
-          <div className="flex items-center justify-between mb-2.5">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-              <Clock className="w-3.5 h-3.5" /> Recent Uploaded Files
-            </span>
-            <span className="text-xs text-slate-400">{selectedFiles.length} selected</span>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-48 overflow-y-auto pr-1">
-            {recentFiles.map((file) => {
-              const isSelected = selectedFiles.some((f) => f.id === file.id);
-              const isImage = ['.png', '.jpg', '.jpeg', '.webp', '.svg'].includes(
-                file.extension?.toLowerCase()
-              );
-              return (
-                <button
-                  key={file.id}
-                  type="button"
-                  onClick={() => onSelectRecent(file)}
-                  className={`flex items-center gap-3 p-2.5 rounded-xl border text-left transition ${
-                    isSelected
-                      ? 'border-blue-500 bg-blue-50/80 dark:bg-blue-950/40'
-                      : 'border-slate-200 dark:border-slate-800 hover:border-blue-300'
-                  }`}
-                >
-                  <div className="w-9 h-9 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center shrink-0 overflow-hidden">
-                    {file.thumbnail_path ? (
-                      <img
-                        src={`/api/files/${file.id}/thumbnail`}
-                        alt=""
-                        className="w-full h-full object-cover"
-                      />
-                    ) : isImage ? (
-                      <ImageIcon className="w-4 h-4 text-blue-500" />
-                    ) : (
-                      <FileText className="w-4 h-4 text-blue-500" />
-                    )}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium truncate">{file.original_name}</p>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">
-                      {file.page_count} pg • {formatBytes(file.size_bytes)}
-                    </p>
-                  </div>
-                  {isSelected && <CheckCircle2 className="w-4 h-4 text-blue-600 shrink-0" />}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
     </div>
   );
 }

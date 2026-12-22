@@ -78,8 +78,16 @@ async function extractPdfPages(sourcePdfPath, destPdfPath, pageNumbers) {
   return destPdfPath;
 }
 
+function filterPageSubset(pages, subset = 'all') {
+  const s = String(subset || 'all').toLowerCase();
+  if (s === 'odd') return pages.filter((p) => p % 2 === 1);
+  if (s === 'even') return pages.filter((p) => p % 2 === 0);
+  return pages;
+}
+
 module.exports = {
   parsePageRange,
+  filterPageSubset,
   getPdfPageCount,
   extractPdfPages
 };

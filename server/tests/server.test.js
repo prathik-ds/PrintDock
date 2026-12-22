@@ -7,7 +7,7 @@ const http = require('node:http');
 const { initDatabase, closeDatabase } = require('../db/database');
 const { isPrivateOrLocalIp, normalizeIp } = require('../middleware/lanOnly');
 const { calculateEstimate } = require('../services/pricingService');
-const { parsePageRange, getPdfPageCount } = require('../services/pdfService');
+const { parsePageRange, filterPageSubset, getPdfPageCount } = require('../services/pdfService');
 const { convertToPdf } = require('../services/converterService');
 const { isExtensionAllowed } = require('../services/scannerService');
 const { createApp } = require('../index');
@@ -55,8 +55,10 @@ describe('Local Wi-Fi Print Server Tests', () => {
     assert.equal(isExtensionAllowed('script.ps1'), false);
   });
 
-  it('parses page ranges like "1-3, 5, 7-10" accurately', () => {
+  it('parses page ranges like "1-3, 5, 7-10" and filters odd/even pages', () => {
     assert.deepEqual(parsePageRange('1-3, 5, 7-10', 12), [1, 2, 3, 5, 7, 8, 9, 10]);
+    assert.deepEqual(filterPageSubset([1, 2, 3, 4, 5, 6], 'odd'), [1, 3, 5]);
+    assert.deepEqual(filterPageSubset([1, 2, 3, 4, 5, 6], 'even'), [2, 4, 6]);
     assert.deepEqual(parsePageRange('All', 4), [1, 2, 3, 4]);
     assert.throws(() => parsePageRange('99-105', 5));
   });

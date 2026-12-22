@@ -5,7 +5,7 @@ const config = require('../config');
 const logger = require('../logger');
 const { getDb } = require('../db/database');
 const { convertToPdf } = require('./converterService');
-const { parsePageRange, extractPdfPages, getPdfPageCount } = require('./pdfService');
+const { parsePageRange, filterPageSubset, extractPdfPages, getPdfPageCount } = require('./pdfService');
 const { printPdfSilently, getPrinterByName, syncPrinters } = require('./printerService');
 const { calculateEstimate, getPricingConfig } = require('./pricingService');
 
@@ -76,6 +76,7 @@ function enqueuePrintJob({ fileRecord, printerName, options = {}, clientIp = '',
     orientation: options.orientation || 'portrait',
     copies: Math.max(1, Math.min(100, Number(options.copies) || 1)),
     pageRange: options.pageRange || 'All',
+    pageSubset: options.pageSubset || 'all',
     colorMode: options.colorMode === 'color' ? 'color' : 'bw',
     duplex: options.duplex || 'single',
     quality: options.quality || 'normal',
@@ -88,9 +89,10 @@ function enqueuePrintJob({ fileRecord, printerName, options = {}, clientIp = '',
   };
 
   let selectedPagesCount = fileRecord.page_count || 1;
-  if (fileRecord.extension.toLowerCase() === '.pdf' && normalizedOptions.pageRange !== 'All') {
+  if (fileRecord.extension.toLowerCase() === '.pdf') {
     const pages = parsePageRange(normalizedOptions.pageRange, fileRecord.page_count || 1);
-    selectedPagesCount = pages.length;
+    const filtered = filterPageSubset(pages, normalizedOptions.pageSubset);
+    selectedPagesCount = Math.max(1, filtered.length);
   }
 
   const estimate = calculateEstimate({
@@ -230,13 +232,19 @@ async function processNextJob() {
           continue;
         }
 
-        // Step 2: Handle custom page range extraction if requested
+        // Step 2: Handle custom page range or odd/even subset extraction if requested
         let printablePdf = pdfPath;
         let actualPageCount = pageCount;
-        if (job.options.pageRange && job.options.pageRange.toLowerCase() !== 'all') {
-          const pages = parsePageRange(job.options.pageRange, pageCount);
+        const hasCustomRange = job.options.pageRange && job.options.pageRange.toLowerCase() !== 'all';
+        const hasSubset = job.options.pageSubset && job.options.pageSubset !== 'all';
+        if (hasCustomRange || hasSubset) {
+          const basePages = parsePageRange(job.options.pageRange, pageCount);
+          const pages = filterPageSubset(basePages, job.options.pageSubset);
+          if (pages.length === 0) {
+            throw new Error(`No ${job.options.pageSubset} pages found in the selected range`);
+          }
           actualPageCount = pages.length;
-          if (pages.length < pageCount) {
+          if (pages.length < pageCount || hasSubset) {
             const rangePdfPath = path.join(config.convertedDir, `${job.id}-range.pdf`);
             await extractPdfPages(pdfPath, rangePdfPath, pages);
             printablePdf = rangePdfPath;

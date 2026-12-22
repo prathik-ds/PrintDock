@@ -4,7 +4,7 @@ const { normalizeIp } = require('../middleware/lanOnly');
 const { validatePrintCode } = require('../middleware/auth');
 const { enqueuePrintJob } = require('../services/queueManager');
 const { calculateEstimate } = require('../services/pricingService');
-const { parsePageRange } = require('../services/pdfService');
+const { parsePageRange, filterPageSubset } = require('../services/pdfService');
 const { getPrinters } = require('../services/printerService');
 
 const router = express.Router();
@@ -14,6 +14,7 @@ router.post('/estimate', (req, res) => {
     const {
       totalPages = 1,
       pageRange = 'All',
+      pageSubset = 'all',
       copies = 1,
       colorMode = 'bw',
       paperSize = 'A4',
@@ -21,10 +22,8 @@ router.post('/estimate', (req, res) => {
       quality = 'normal'
     } = req.body;
 
-    let selectedPages = Number(totalPages) || 1;
-    if (pageRange && String(pageRange).trim().toLowerCase() !== 'all') {
-      selectedPages = parsePageRange(pageRange, totalPages).length;
-    }
+    const basePages = parsePageRange(pageRange, totalPages);
+    const selectedPages = Math.max(1, filterPageSubset(basePages, pageSubset).length);
 
     const estimate = calculateEstimate({
       selectedPages,

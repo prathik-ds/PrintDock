@@ -16,6 +16,7 @@ const DEFAULT_OPTIONS = {
   orientation: 'portrait',
   copies: 1,
   pageRange: 'All',
+  pageSubset: 'all',
   colorMode: 'bw',
   duplex: 'single',
   quality: 'normal',
@@ -143,6 +144,7 @@ export default function App() {
       body: {
         totalPages,
         pageRange: selectedFiles.length === 1 ? options.pageRange : 'All',
+        pageSubset: options.pageSubset || 'all',
         copies: options.copies,
         colorMode: options.colorMode,
         paperSize: options.paperSize,

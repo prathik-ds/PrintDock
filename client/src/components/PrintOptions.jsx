@@ -163,6 +163,21 @@ export default function PrintOptions({
             className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm"
           />
         </div>
+
+        <div>
+          <label className="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">
+            Odd / Even Pages
+          </label>
+          <select
+            value={options.pageSubset || 'all'}
+            onChange={(e) => update('pageSubset', e.target.value)}
+            className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm"
+          >
+            <option value="all">All Pages</option>
+            <option value="odd">Odd Pages Only</option>
+            <option value="even">Even Pages Only</option>
+          </select>
+        </div>
       </div>
 
       {/* Advanced Toggle */}
