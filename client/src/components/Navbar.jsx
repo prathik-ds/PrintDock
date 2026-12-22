@@ -36,9 +36,11 @@ export default function Navbar({
       <header className="sticky top-0 z-30 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md no-print">
         <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center shadow-md shadow-blue-500/20">
-              <Printer className="w-5 h-5" />
-            </div>
+            <img
+              src="/logo.jpg"
+              alt="PrintDock"
+              className="w-10 h-10 rounded-xl object-cover shadow-sm"
+            />
             <div>
               <h1 className="font-bold text-lg leading-tight tracking-tight">{shopName || 'PrintDock'}</h1>
               <p className="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">
